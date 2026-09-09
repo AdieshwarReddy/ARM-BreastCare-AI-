@@ -1,0 +1,4 @@
+project_id = "mqkrxkbouzcbyrqieirm"
+
+[functions.medical-chat]
+verify_jwt = false
