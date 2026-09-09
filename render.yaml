@@ -1,11 +1,11 @@
 # Render Blueprint — deploys both backend + frontend
-# https://render.com/docs/infrastructure-as-code
+# https://render.com/docs/blueprint-spec
 
 services:
   # ── FastAPI Backend (Python) ─────────────────────────────────────────────────
   - type: web
     name: hopeconnect-api
-    runtime: python
+    env: python
     region: oregon
     plan: free
     rootDir: backend
@@ -22,7 +22,7 @@ services:
   # ── React Frontend (Static Site) ─────────────────────────────────────────────
   - type: web
     name: hopeconnect-frontend
-    runtime: static
+    env: static
     plan: free
     rootDir: frontend
     buildCommand: npm install && npm run build
@@ -37,5 +37,5 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        sync: false     # Set this in Render dashboard after backend deploys
+        sync: false
     autoDeploy: true
