@@ -1,5 +1,17 @@
-FROM python:3.11-slim
+# ── Stage 1: Build React Frontend ─────────────────────────
+FROM node:20-alpine AS frontend-builder
+WORKDIR /frontend
 
+# Install dependencies
+COPY frontend/package*.json ./
+RUN npm install
+
+# Build static assets
+COPY frontend/ ./
+RUN npm run build
+
+# ── Stage 2: Python Backend + Model + Static Frontend ─────
+FROM python:3.11-slim
 WORKDIR /app
 
 # Set environment variables
@@ -12,12 +24,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy backend requirements and install dependencies
+# Install python dependencies
 COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy backend application code
 COPY backend/ ./
+
+# Copy built React frontend from Stage 1 into backend/static
+COPY --from=frontend-builder /frontend/dist /app/static
 
 # Train / verify ML model during build
 RUN python ml/train.py

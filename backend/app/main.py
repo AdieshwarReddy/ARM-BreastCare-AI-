@@ -69,22 +69,41 @@ async def global_exception_handler(request: Request, exc: Exception):
 app.include_router(api_router, prefix="/api")
 app.include_router(api_router, prefix="")  # Allows /health directly at root as well
 
+# Mount React Frontend if built and available in static/
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+if os.path.exists(STATIC_DIR):
+    from fastapi.staticfiles import StaticFiles
+    from fastapi.responses import FileResponse
 
-@app.get("/", tags=["Root"])
-def root():
-    return {
-        "service": settings.PROJECT_NAME,
-        "version": settings.VERSION,
-        "status": "online",
-        "docs": "/docs",
-        "health": "/health",
-        "api_endpoints": {
-            "predict": "POST /api/predict",
-            "model_info": "GET /api/model-info",
-            "sample_data": "GET /api/sample-data",
-            "predictions": "GET /api/predictions"
+    assets_dir = os.path.join(STATIC_DIR, "assets")
+    if os.path.exists(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa(full_path: str):
+        target = os.path.join(STATIC_DIR, full_path)
+        if full_path and os.path.exists(target) and os.path.isfile(target):
+            return FileResponse(target)
+        index_file = os.path.join(STATIC_DIR, "index.html")
+        if os.path.exists(index_file):
+            return FileResponse(index_file)
+        return {"detail": "Not Found"}
+else:
+    @app.get("/", tags=["Root"])
+    def root():
+        return {
+            "service": settings.PROJECT_NAME,
+            "version": settings.VERSION,
+            "status": "online",
+            "docs": "/docs",
+            "health": "/health",
+            "api_endpoints": {
+                "predict": "POST /api/predict",
+                "model_info": "GET /api/model-info",
+                "sample_data": "GET /api/sample-data",
+                "predictions": "GET /api/predictions"
+            }
         }
-    }
 
 
 if __name__ == "__main__":
