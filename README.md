@@ -1,5 +1,5 @@
 # ARM BreastCare AI — Explainable Breast Cancer Classification Research Platform
-
+**Deployed Link: https://arm-breast-care-ai.onrender.com/architecture**
 > **Tagline:** *Data. Intelligence. Transparency.*
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
