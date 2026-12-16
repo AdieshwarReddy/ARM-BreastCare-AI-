@@ -1,5 +1,5 @@
 # ── Stage 1: Build React Frontend ──────────────────────────────────────────────
-FROM node:20-alpine AS frontend-builder
+FROM node:22-alpine AS frontend-builder
 WORKDIR /frontend
 
 ARG VITE_API_URL=""
@@ -10,7 +10,7 @@ ENV VITE_API_URL=$VITE_API_URL \
     VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 
 COPY frontend/package*.json ./
-RUN npm ci
+RUN npm install --no-audit --no-fund
 
 COPY frontend/ ./
 RUN npm run build
