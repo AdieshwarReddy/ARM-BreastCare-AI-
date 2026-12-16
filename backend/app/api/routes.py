@@ -78,7 +78,7 @@ def list_models():
 
 
 @router.get("/model/info", response_model=ModelInfoResponse, tags=["Model"])
-@router.get("/model-info", response_model=ModelInfoResponse, tags=["Model"])
+@router.get("/model-info", response_model=ModelInfoResponse, tags=["Model"], include_in_schema=False)
 def get_model_info():
     """Returns performance metrics, feature metadata, and benchmark comparison for the active model."""
     meta = ml_service.metadata
