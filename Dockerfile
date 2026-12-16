@@ -1,44 +1,36 @@
-# ── Stage 1: Build React Frontend ─────────────────────────
+# ── Stage 1: Build React Frontend ──────────────────────────────────────────────
 FROM node:20-alpine AS frontend-builder
 WORKDIR /frontend
 
-# Install dependencies
 COPY frontend/package*.json ./
-RUN npm install
+RUN npm ci
 
-# Build static assets
 COPY frontend/ ./
 RUN npm run build
 
-# ── Stage 2: Python Backend + Model + Static Frontend ─────
+# ── Stage 2: Python Backend + ML/PyTorch Artifacts + Static Frontend ──────────
 FROM python:3.11-slim
 WORKDIR /app
 
-# Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8000
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home --shell /bin/bash appuser
 
-# Install python dependencies
+# Install CPU-only PyTorch first to avoid 2.5GB CUDA wheel bloat on free hosting
 COPY backend/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir -r requirements.txt
 
-# Copy backend application code
 COPY backend/ ./
-
-# Copy built React frontend from Stage 1 into backend/static
 COPY --from=frontend-builder /frontend/dist /app/static
 
-# Train / verify ML model during build
-RUN python ml/train.py
+# Reproduce/verify ML & PyTorch artifacts during container build
+RUN python ml/train.py && python ml/evaluate.py && chown -R appuser:appuser /app
 
-# Expose port
+USER appuser
 EXPOSE 8000
 
-# Start FastAPI server on Render's dynamic $PORT
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

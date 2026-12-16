@@ -1,72 +1,46 @@
-# Deployment Guide
+# DEPLOYMENT_GUIDE.md — ARM BreastCare AI (₹0 Free Deployment)
 
-This guide covers deploying both the **FastAPI ML Backend** and the **React Vite Frontend** to modern cloud hosting platforms.
+## 1. Recommended ₹0 Architecture: Unified Docker Web Service on Render
+
+Serving the compiled React production bundle (`frontend/dist`) directly from FastAPI (`/app/static`) inside a single free Render Docker Web Service eliminates:
+- Cross-origin CORS issues between separate frontend and backend domains
+- Multi-service orchestration overhead
+- Any additional hosting cost (**₹0/month**)
+
+### Free-Tier Resource Profile
+- **RAM Limit (Render Free):** 512 MB (CPU-only PyTorch wheel avoids 2.5 GB CUDA bloat).
+- **Sleep Behavior:** Spins down after 15 minutes of inactivity; cold wake takes ~30–50 seconds.
+- **Health Check Path:** `/health` (returns `200` with `model_loaded: true`).
 
 ---
 
-## 1. Local Run Instructions (Development)
+## 2. Deployment Configuration Files
+- [Dockerfile](Dockerfile): 2-stage build (`node:20-alpine` builds React -> `python:3.11-slim` installs CPU-only PyTorch + `backend/requirements.txt`, runs `python ml/train.py && python ml/evaluate.py`, runs as non-root `appuser`).
+- [render.yaml](render.yaml): Defines free Render Docker service `arm-breastcare-ai` (`autoDeploy: false` so public deploys require explicit approval).
+- [backend/.env.example](backend/.env.example) & [frontend/.env.example](frontend/.env.example): Documented optional environment variables.
 
-### Step 1: Run FastAPI Backend
+---
+
+## 3. Local Production Simulation (Unified Single-URL)
 ```bash
-cd backend
-# Create virtual environment (optional but recommended)
-python -m venv venv
-venv\Scripts\activate   # On Windows
-# source venv/bin/activate # On Linux/macOS
-
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-- API Docs will be live at: `http://127.0.0.1:8000/docs`
-- Health check: `http://127.0.0.1:8000/health`
-
-### Step 2: Run React Frontend
-In a second terminal:
-```bash
+# 1. Build React bundle
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run build
+
+# 2. Copy into backend/static
+rm -rf ../backend/static && cp -r dist ../backend/static
+
+# 3. Run FastAPI serving both API and React UI
+cd ../backend
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-- Web Application will be live at: `http://localhost:5173/`
+Open `http://127.0.0.1:8000/` for the full application and `http://127.0.0.1:8000/docs` for Swagger UI.
 
 ---
 
-## 2. Docker Deployment (Backend)
-
-The backend comes with an optimized multi-stage Docker container with non-root security:
-
-```bash
-cd backend
-docker build -t breast-cancer-api .
-docker run -p 8000:8000 -e PORT=8000 breast-cancer-api
-```
-
----
-
-## 3. Production Deployment: Render / Railway (Backend)
-
-### Render (Web Service)
-1. Link your GitHub repository to [Render](https://render.com/).
-2. Create a new **Web Service**.
-3. Set **Root Directory**: `backend`
-4. Set **Environment**: `Python 3`
-5. Set **Build Command**: `pip install -r requirements.txt`
-6. Set **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-7. Add Environment Variables:
-   - `CORS_ORIGINS`: `https://your-frontend-domain.vercel.app`
-
----
-
-## 4. Production Deployment: Vercel / Netlify (Frontend)
-
-### Vercel
-1. Link your GitHub repository to [Vercel](https://vercel.com/).
-2. Set **Root Directory**: `frontend`
-3. Framework Preset: **Vite**
-4. Build Command: `npm run build`
-5. Output Directory: `dist`
-6. Add Environment Variables:
-   - `VITE_API_URL`: `https://your-backend-service.onrender.com`
-   - `VITE_SUPABASE_URL`: `https://your-supabase.supabase.co`
-   - `VITE_SUPABASE_ANON_KEY`: `<your-anon-key>`
-7. Click **Deploy**.
+## 4. Public Deployment Steps (Execute Only After User Approval)
+1. Push verified branch to GitHub (`git push origin main`).
+2. In Render Dashboard -> **New +** -> **Blueprint** (or **Web Service** connected to the GitHub repo), select `render.yaml` / `Dockerfile`, confirm **Free** plan (`$0/month`).
+3. Leave `ADMIN_API_KEY` empty or set a strong secret if admin telemetry is desired.
+4. Once live, verify the public URL against `/health`, `/api/ready`, `/classify`, `/models`, and `/batch`.

@@ -1,322 +1,488 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Navigation } from "@/components/Navigation";
+import {
+  Activity,
+  Beaker,
+  CheckCircle2,
+  AlertCircle,
+  RotateCcw,
+  Sparkles,
+  FileDown,
+  FileSpreadsheet,
+  GitCompare,
+  Loader2,
+  Database,
+} from "lucide-react";
+import { AppLayout } from "@/components/AppLayout";
+import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FEATURE_GROUPS, DEFAULT_FEATURES } from "@/config/features";
+import { api } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { api } from "@/lib/api";
-import {
-  Activity,
-  AlertCircle,
-  CheckCircle,
-  AlertTriangle,
-  TrendingUp,
-  Loader2,
-  Beaker
-} from "lucide-react";
-const FEATURE_GROUPS = [
-  {
-    title: "Mean Values",
-    desc: "Average measurements of cell nuclei",
-    fields: [
-      { key: "radius_mean", label: "Mean Radius", step: 0.01 },
-      { key: "texture_mean", label: "Mean Texture", step: 0.01 },
-      { key: "perimeter_mean", label: "Mean Perimeter", step: 0.1 },
-      { key: "area_mean", label: "Mean Area", step: 1 },
-      { key: "smoothness_mean", label: "Mean Smoothness", step: 1e-3 },
-      { key: "compactness_mean", label: "Mean Compactness", step: 1e-3 },
-      { key: "concavity_mean", label: "Mean Concavity", step: 1e-3 },
-      { key: "concave_points_mean", label: "Mean Concave Points", step: 1e-3 },
-      { key: "symmetry_mean", label: "Mean Symmetry", step: 1e-3 },
-      { key: "fractal_dimension_mean", label: "Mean Fractal Dim", step: 1e-3 }
-    ]
-  },
-  {
-    title: "Standard Error Values",
-    desc: "Standard errors of cell nuclei measurements",
-    fields: [
-      { key: "radius_se", label: "Radius SE", step: 0.01 },
-      { key: "texture_se", label: "Texture SE", step: 0.01 },
-      { key: "perimeter_se", label: "Perimeter SE", step: 0.01 },
-      { key: "area_se", label: "Area SE", step: 0.1 },
-      { key: "smoothness_se", label: "Smoothness SE", step: 1e-4 },
-      { key: "compactness_se", label: "Compactness SE", step: 1e-3 },
-      { key: "concavity_se", label: "Concavity SE", step: 1e-3 },
-      { key: "concave_points_se", label: "Concave Points SE", step: 1e-3 },
-      { key: "symmetry_se", label: "Symmetry SE", step: 1e-3 },
-      { key: "fractal_dimension_se", label: "Fractal Dim SE", step: 1e-4 }
-    ]
-  },
-  {
-    title: "Worst (Largest) Values",
-    desc: "Largest/most extreme measurements",
-    fields: [
-      { key: "radius_worst", label: "Worst Radius", step: 0.01 },
-      { key: "texture_worst", label: "Worst Texture", step: 0.01 },
-      { key: "perimeter_worst", label: "Worst Perimeter", step: 0.1 },
-      { key: "area_worst", label: "Worst Area", step: 1 },
-      { key: "smoothness_worst", label: "Worst Smoothness", step: 1e-3 },
-      { key: "compactness_worst", label: "Worst Compactness", step: 1e-3 },
-      { key: "concavity_worst", label: "Worst Concavity", step: 1e-3 },
-      { key: "concave_points_worst", label: "Worst Concave Points", step: 1e-3 },
-      { key: "symmetry_worst", label: "Worst Symmetry", step: 1e-3 },
-      { key: "fractal_dimension_worst", label: "Worst Fractal Dim", step: 1e-3 }
-    ]
-  }
-];
-const DEFAULT_FEATURES = {
-  radius_mean: 14.13,
-  texture_mean: 19.29,
-  perimeter_mean: 91.97,
-  area_mean: 654.9,
-  smoothness_mean: 0.096,
-  compactness_mean: 0.104,
-  concavity_mean: 0.089,
-  concave_points_mean: 0.049,
-  symmetry_mean: 0.181,
-  fractal_dimension_mean: 0.063,
-  radius_se: 0.405,
-  texture_se: 1.217,
-  perimeter_se: 2.866,
-  area_se: 40.34,
-  smoothness_se: 7e-3,
-  compactness_se: 0.025,
-  concavity_se: 0.032,
-  concave_points_se: 0.012,
-  symmetry_se: 0.02,
-  fractal_dimension_se: 4e-3,
-  radius_worst: 16.27,
-  texture_worst: 25.68,
-  perimeter_worst: 107.26,
-  area_worst: 880.58,
-  smoothness_worst: 0.132,
-  compactness_worst: 0.254,
-  concavity_worst: 0.272,
-  concave_points_worst: 0.115,
-  symmetry_worst: 0.29,
-  fractal_dimension_worst: 0.084
-};
+
 export default function Predict() {
   const [features, setFeatures] = useState({ ...DEFAULT_FEATURES });
+  const [models, setModels] = useState([]);
+  const [selectedModel, setSelectedModel] = useState(
+    () => localStorage.getItem("arm_default_model") || "default"
+  );
+  const [samplesCatalog, setSamplesCatalog] = useState([]);
+  const [sampleRef, setSampleRef] = useState("Custom / Default");
   const [loading, setLoading] = useState(false);
+  const [comparing, setComparing] = useState(false);
   const [result, setResult] = useState(null);
-  const [backendOnline, setBackendOnline] = useState(null);
-  const navigate = useNavigate();
+  const [crossModelResults, setCrossModelResults] = useState([]);
   const { toast } = useToast();
+  const navigate = useNavigate();
+
   useEffect(() => {
-    api.getHealth().then(() => setBackendOnline(true)).catch(() => setBackendOnline(false));
+    api.getModels()
+      .then((d) => setModels(d.models || []))
+      .catch(() => {});
+    api.getSamples({ split: "test", limit: 60 })
+      .then((d) => setSamplesCatalog(d.samples || []))
+      .catch(() => {});
   }, []);
-  const loadSample = async (type) => {
+
+  const loadPreset = async (kind) => {
     try {
       const data = await api.getSampleData();
-      const sample = type === "benign" ? data.samples.benign : data.samples.malignant;
+      const sample = kind === "benign" ? data.samples.benign : data.samples.malignant;
       setFeatures(sample);
+      setSampleRef(kind === "benign" ? "WDBC Preset Benign" : "WDBC Preset Malignant");
       setResult(null);
-      toast({ title: `Loaded ${type} sample`, description: "Feature fields auto-filled with real dataset values." });
-    } catch {
-      toast({ variant: "destructive", title: "Error", description: "Could not load sample data. Is the backend running?" });
+      setCrossModelResults([]);
+      toast({
+        title: `Loaded WDBC ${kind} research sample`,
+        description: "All 30 digitized FNA features updated.",
+      });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Failed to load sample", description: err.message });
     }
   };
-  const handleChange = (key, value) => {
-    setFeatures((prev) => ({ ...prev, [key]: parseFloat(value) || 0 }));
+
+  const handleSelectCatalogSample = (sampleId) => {
+    const found = samplesCatalog.find((s) => s.sample_id === sampleId);
+    if (!found) return;
+    setFeatures({ ...found.features });
+    setSampleRef(`${found.sample_id} (Ground truth: ${found.true_label})`);
+    setResult(null);
+    setCrossModelResults([]);
   };
-  const handlePredict = async () => {
+
+  const handleFieldChange = (key, val) => {
+    const num = parseFloat(val);
+    setFeatures((prev) => ({ ...prev, [key]: Number.isFinite(num) ? num : 0 }));
+    setSampleRef("Modified / Custom Input");
+  };
+
+  const handleReset = () => {
+    setFeatures({ ...DEFAULT_FEATURES });
+    setSampleRef("Default Mean Baseline");
+    setResult(null);
+    setCrossModelResults([]);
+  };
+
+  const handleRunClassification = async () => {
     setLoading(true);
     setResult(null);
+    setCrossModelResults([]);
+    const saveConsent = localStorage.getItem("arm_save_history") !== "false";
+
     try {
-      const prediction = await api.predict(features);
-      setResult(prediction);
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        await supabase.from("predictions").insert({
-          user_id: session.user.id,
-          input_features: features,
-          prediction: prediction.prediction,
-          probability: prediction.probability,
-          confidence_percent: prediction.confidence_percent,
-          risk_level: prediction.risk_level,
-          model_name: prediction.model_name,
-          model_version: prediction.model_version,
-          top_features: prediction.top_contributing_features
-        });
+      const payload = {
+        ...features,
+        sample_reference: sampleRef,
+      };
+      const pred = await api.predict(payload, {
+        modelKey: selectedModel === "default" ? null : selectedModel,
+        saveHistory: saveConsent,
+      });
+      setResult(pred);
+
+      if (saveConsent) {
+        const { data: { session } } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+        if (session) {
+          await supabase.from("predictions").insert({
+            user_id: session.user.id,
+            input_features: features,
+            prediction: pred.prediction,
+            probability: pred.model_score,
+            confidence_percent: pred.confidence_percent,
+            risk_level: pred.risk_level,
+            model_name: pred.model_name,
+            model_version: pred.model_version,
+            top_features: pred.top_contributing_features,
+            notes: sampleRef,
+          }).catch(() => {});
+        }
       }
-      toast({ title: "Prediction Complete", description: `Result: ${prediction.prediction} (${prediction.confidence_percent}% confidence)` });
+
+      toast({
+        title: pred.predicted_benchmark_class,
+        description: `Model score: ${pred.model_score.toFixed(4)} (${pred.model_name})`,
+      });
     } catch (err) {
-      toast({ variant: "destructive", title: "Prediction Failed", description: err.message || "Could not reach the backend API." });
+      toast({ variant: "destructive", title: "Classification Error", description: err.message });
     } finally {
       setLoading(false);
     }
   };
-  const getRiskColor = (level) => {
-    if (level === "LOW") return "text-success";
-    if (level === "MODERATE") return "text-warning";
-    return "text-danger";
-  };
-  const getRiskIcon = (level) => {
-    if (level === "LOW") return <CheckCircle className="h-12 w-12 text-success" />;
-    if (level === "MODERATE") return <AlertTriangle className="h-12 w-12 text-warning" />;
-    return <AlertCircle className="h-12 w-12 text-danger" />;
-  };
-  return <div className="min-h-screen bg-background">
-      <Navigation />
-      <div className="container mx-auto px-4 pt-24 pb-12">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold mb-2">ML Breast Cancer Prediction</h1>
-            <p className="text-muted-foreground">
-              Enter cell nucleus measurements from a Fine Needle Aspirate (FNA) for real-time ML classification
-            </p>
-            {backendOnline === false && <p className="text-danger mt-2 text-sm font-semibold">
-                ⚠️ Backend API is offline. Start it with: <code className="bg-muted px-2 py-1 rounded">uvicorn app.main:app --reload</code> from the backend/ directory.
-              </p>}
-            {backendOnline === true && <p className="text-success mt-2 text-sm">✅ Backend API is online and model is loaded.</p>}
-          </div>
 
-          {
-    /* Sample Data Autofill */
-  }
-          <Card className="shadow-soft mb-6">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Beaker className="h-5 w-5 text-primary" />
-                Quick Start - Load Sample Data
-              </CardTitle>
-              <CardDescription>
-                Auto-fill with real patient data from the Wisconsin Breast Cancer dataset
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-4">
-                <Button variant="outline" onClick={() => loadSample("benign")}>
-                  <CheckCircle className="h-4 w-4 mr-2 text-success" />
-                  Load Benign Sample
-                </Button>
-                <Button variant="outline" onClick={() => loadSample("malignant")}>
-                  <AlertCircle className="h-4 w-4 mr-2 text-danger" />
-                  Load Malignant Sample
-                </Button>
-                <Button variant="outline" onClick={() => {
-    setFeatures({ ...DEFAULT_FEATURES });
-    setResult(null);
-  }}>
-                  Reset to Defaults
-                </Button>
+  const handleCompareAllModels = async () => {
+    if (!models.length) return;
+    setComparing(true);
+    try {
+      const responses = await Promise.all(
+        models.map((m) =>
+          api.predict(
+            { ...features, sample_reference: sampleRef },
+            { modelKey: m.model_key, saveHistory: false }
+          )
+        )
+      );
+      setCrossModelResults(responses);
+    } catch (err) {
+      toast({ variant: "destructive", title: "Comparison Failed", description: err.message });
+    } finally {
+      setComparing(false);
+    }
+  };
+
+  const handleDownloadReport = async (format) => {
+    if (!result) return;
+    try {
+      await api.downloadReport({
+        report_type: "single",
+        format,
+        prediction_result: result,
+      });
+      toast({ title: `Downloaded ${format.toUpperCase()} research report` });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Download Failed", description: err.message });
+    }
+  };
+
+  return (
+    <AppLayout>
+      <div className="space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Research Classification</h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Classify 30 digitized FNA cellular morphology features from the WDBC benchmark across 6 trained models.
+            </p>
+          </div>
+          <Badge variant="outline" className="self-start md:self-auto">
+            Active Sample: {sampleRef}
+          </Badge>
+        </div>
+
+        <DisclaimerBanner compact />
+
+        {/* Sample & Model Controls */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Beaker className="h-5 w-5 text-accent" />
+              Benchmark Sample & Model Selector
+            </CardTitle>
+            <CardDescription>
+              Use publicly available WDBC benchmark records for demonstration. Do not estimate cellular morphology values manually for clinical decisions.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap gap-2.5">
+              <Button variant="outline" size="sm" onClick={() => loadPreset("benign")}>
+                <CheckCircle2 className="h-4 w-4 mr-1.5 text-success" />
+                Load Benign Sample
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => loadPreset("malignant")}>
+                <AlertCircle className="h-4 w-4 mr-1.5 text-danger" />
+                Load Malignant Sample
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleReset}>
+                <RotateCcw className="h-4 w-4 mr-1.5" />
+                Reset
+              </Button>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 pt-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="wdbc-sample-select" className="text-xs flex items-center gap-1.5">
+                  <Database className="h-3.5 w-3.5 text-accent" />
+                  Select Held-Out WDBC Test Sample
+                </Label>
+                <select
+                  id="wdbc-sample-select"
+                  className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                  defaultValue=""
+                  onChange={(e) => handleSelectCatalogSample(e.target.value)}
+                >
+                  <option value="" disabled>
+                    Choose from {samplesCatalog.length} held-out public records...
+                  </option>
+                  {samplesCatalog.map((s) => (
+                    <option key={s.sample_id} value={s.sample_id}>
+                      {s.sample_id} — {s.true_label} (Radius {s.features.radius_mean.toFixed(2)})
+                    </option>
+                  ))}
+                </select>
               </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="model-select" className="text-xs">
+                  Select Trained Model
+                </Label>
+                <select
+                  id="model-select"
+                  className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                  value={selectedModel}
+                  onChange={(e) => setSelectedModel(e.target.value)}
+                >
+                  <option value="default">Active Default Model (5-Fold CV Selected)</option>
+                  {models.map((m) => (
+                    <option key={m.model_key} value={m.model_key}>
+                      {m.model_name} (Test Acc {(m.accuracy * 100).toFixed(2)}%)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 30 Features Organized in Tabs */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">30 Digitized FNA Cellular Morphology Features</CardTitle>
+            <CardDescription>
+              Units reflect WDBC digitized image geometry, gray-scale SD, and dimensionless shape ratios.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tabs defaultValue="mean">
+              <TabsList className="grid w-full grid-cols-3 mb-4">
+                {FEATURE_GROUPS.map((g) => (
+                  <TabsTrigger key={g.id} value={g.id} className="text-xs sm:text-sm">
+                    {g.title.replace(" Measurements", "")}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              {FEATURE_GROUPS.map((group) => (
+                <TabsContent key={group.id} value={group.id} className="space-y-3">
+                  <p className="text-xs text-muted-foreground">{group.desc}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                    {group.fields.map((field) => (
+                      <div key={field.key} className="space-y-1 p-2.5 rounded-lg border bg-card">
+                        <Label htmlFor={field.key} className="text-xs font-medium block truncate" title={field.desc}>
+                          {field.label}
+                        </Label>
+                        <Input
+                          id={field.key}
+                          type="number"
+                          step={field.step}
+                          value={features[field.key]}
+                          onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                          className="h-8 text-xs font-mono"
+                        />
+                        <p className="text-[10px] text-muted-foreground truncate">{field.unit}</p>
+                      </div>
+                    ))}
+                  </div>
+                </TabsContent>
+              ))}
+            </Tabs>
+
+            <div className="flex flex-wrap gap-3 mt-6 pt-4 border-t">
+              <Button onClick={handleRunClassification} disabled={loading} size="lg" className="flex-1 sm:flex-none">
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Running Inference...
+                  </>
+                ) : (
+                  <>
+                    <Activity className="h-4 w-4 mr-2" />
+                    Run Research Classification
+                  </>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() =>
+                  navigate("/explain", {
+                    state: { features, modelKey: selectedModel === "default" ? null : selectedModel, sampleRef },
+                  })
+                }
+              >
+                <Sparkles className="h-4 w-4 mr-2 text-accent" />
+                View Explanation
+              </Button>
+
+              <Button variant="outline" size="lg" onClick={handleCompareAllModels} disabled={comparing}>
+                {comparing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <GitCompare className="h-4 w-4 mr-2" />}
+                Compare All 6 Models
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Research Result Card */}
+        {result && (
+          <Card className="border-2 border-accent/50 shadow-soft">
+            <CardHeader>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <Badge variant={result.predicted_class === 1 ? "destructive" : "secondary"} className="mb-2">
+                    {result.predicted_benchmark_class}
+                  </Badge>
+                  <CardTitle className="text-2xl">
+                    Model Score: {(result.model_score * 100).toFixed(2)}%{" "}
+                    <span className="text-sm font-normal text-muted-foreground">
+                      ({result.model_score.toFixed(4)} raw score · {result.risk_level} score band)
+                    </span>
+                  </CardTitle>
+                  <CardDescription className="mt-1">
+                    Model: {result.model_name} v{result.model_version} · Inference: {result.inference_latency_ms} ms · {result.score_type}
+                  </CardDescription>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={() => handleDownloadReport("pdf")}>
+                    <FileDown className="h-4 w-4 mr-1.5" />
+                    Download PDF Report
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => handleDownloadReport("csv")}>
+                    <FileSpreadsheet className="h-4 w-4 mr-1.5" />
+                    Download CSV
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent className="space-y-6">
+              <div>
+                <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
+                  <span>0.00 (Benign Benchmark Region)</span>
+                  <span>0.50 Threshold</span>
+                  <span>1.00 (Malignant Benchmark Region)</span>
+                </div>
+                <Progress value={result.model_score * 100} />
+              </div>
+
+              {/* Held-out benchmark metrics of selected model */}
+              {result.benchmark_metrics && (
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  {[
+                    { k: "Test Accuracy", v: `${(result.benchmark_metrics.accuracy * 100).toFixed(2)}%` },
+                    { k: "Sensitivity", v: `${(result.benchmark_metrics.recall * 100).toFixed(2)}%` },
+                    { k: "Specificity", v: `${(result.benchmark_metrics.specificity * 100).toFixed(2)}%` },
+                    { k: "ROC-AUC", v: result.benchmark_metrics.roc_auc?.toFixed(4) },
+                    { k: "Brier Score", v: result.benchmark_metrics.brier_score?.toFixed(4) },
+                  ].map((item) => (
+                    <div key={item.k} className="p-3 rounded-lg bg-muted/60 text-center">
+                      <p className="text-[11px] text-muted-foreground">{item.k}</p>
+                      <p className="text-base font-bold mt-0.5">{item.v}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Local Feature Contributions */}
+              {result.top_contributing_features?.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-semibold text-sm flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-accent" />
+                      Top Local Feature Contributions ({result.explanation_method})
+                    </h3>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="p-0 h-auto text-accent"
+                      onClick={() =>
+                        navigate("/explain", {
+                          state: { features, modelKey: result.model_key, sampleRef },
+                        })
+                      }
+                    >
+                      Full 30-Feature XAI →
+                    </Button>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-2.5">
+                    {result.top_contributing_features.map((c) => {
+                      const pos = c.contribution >= 0;
+                      return (
+                        <div key={c.feature} className="flex items-center justify-between p-2.5 rounded-lg border bg-card text-xs">
+                          <div className="min-w-0 pr-2">
+                            <p className="font-medium truncate">{c.label}</p>
+                            <p className="text-muted-foreground font-mono">Val: {c.value}</p>
+                          </div>
+                          <Badge variant={pos ? "destructive" : "secondary"} className="font-mono shrink-0">
+                            {pos ? "+" : ""}
+                            {c.contribution.toFixed(4)}
+                          </Badge>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <DisclaimerBanner compact />
             </CardContent>
           </Card>
+        )}
 
-          {
-    /* Feature Input Form */
-  }
-          {FEATURE_GROUPS.map((group) => <Card key={group.title} className="shadow-soft mb-6">
-              <CardHeader>
-                <CardTitle>{group.title}</CardTitle>
-                <CardDescription>{group.desc}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                  {group.fields.map((field) => <div key={field.key} className="space-y-1">
-                      <Label htmlFor={field.key} className="text-xs">{field.label}</Label>
-                      <Input
-    id={field.key}
-    type="number"
-    step={field.step}
-    value={features[field.key]}
-    onChange={(e) => handleChange(field.key, e.target.value)}
-    className="text-sm"
-  />
-                    </div>)}
-                </div>
-              </CardContent>
-            </Card>)}
-
-          {
-    /* Predict Button */
-  }
-          <Button
-    onClick={handlePredict}
-    disabled={loading || backendOnline === false}
-    className="w-full mb-8"
-    size="lg"
-  >
-            {loading ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Running ML Inference...</> : <><Activity className="h-5 w-5 mr-2" /> Run Prediction</>}
-          </Button>
-
-          {
-    /* Results */
-  }
-          {result && <Card className="shadow-soft mb-8 border-2 border-primary/30">
-              <CardHeader className="text-center">
-                <div className="mx-auto mb-4">{getRiskIcon(result.risk_level)}</div>
-                <CardTitle className="text-3xl">
-                  Prediction: <span className={getRiskColor(result.risk_level)}>{result.prediction}</span>
-                </CardTitle>
-                <CardDescription className="text-lg">
-                  Malignancy Probability: <strong>{(result.probability * 100).toFixed(2)}%</strong> |
-                  Confidence: <strong>{result.confidence_percent}%</strong> |
-                  Risk Level: <strong className={getRiskColor(result.risk_level)}>{result.risk_level}</strong>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid md:grid-cols-3 gap-4">
-                  <div className="text-center p-4 bg-secondary rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-1">Model</p>
-                    <p className="font-semibold">{result.model_name}</p>
-                  </div>
-                  <div className="text-center p-4 bg-secondary rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-1">Version</p>
-                    <p className="font-semibold">v{result.model_version}</p>
-                  </div>
-                  <div className="text-center p-4 bg-secondary rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-1">Probability</p>
-                    <Progress value={result.probability * 100} className="mt-2" />
-                  </div>
-                </div>
-
-                {
-    /* Top Contributing Features */
-  }
-                {result.top_contributing_features?.length > 0 && <div>
-                    <h4 className="font-semibold mb-3 flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-primary" />
-                      Top Contributing Features (Explainability)
-                    </h4>
-                    <div className="space-y-2">
-                      {result.top_contributing_features.map((feat) => <div key={feat.feature} className="flex justify-between items-center p-2 bg-muted rounded">
-                          <span className="text-sm font-medium">{feat.label}</span>
-                          <span className="text-sm text-muted-foreground">
-                            Value: {feat.value} | Impact: {feat.importance.toFixed(4)}
-                          </span>
-                        </div>)}
-                    </div>
-                  </div>}
-
-                <div className="p-4 bg-warning/10 border border-warning/30 rounded-lg">
-                  <p className="text-sm text-muted-foreground">
-                    ⚠️ <strong>Medical Disclaimer:</strong> {result.medical_disclaimer}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-4 justify-center">
-                  <Button onClick={() => navigate("/history")}>View Prediction History</Button>
-                  <Button variant="outline" onClick={() => navigate("/model-info")}>Model Details</Button>
-                  <Button variant="outline" onClick={() => {
-    setResult(null);
-    window.scrollTo(0, 0);
-  }}>New Prediction</Button>
-                </div>
-              </CardContent>
-            </Card>}
-
-          <p className="text-center text-xs text-muted-foreground mt-6">
-            ⚠️ This tool uses a trained ML model for academic demonstration only.
-            It is not a medical diagnostic tool and must not be used for clinical decisions.
-          </p>
-        </div>
+        {/* Cross-Model Comparison on This Sample */}
+        {crossModelResults.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">All 6 Models on Current Sample</CardTitle>
+              <CardDescription>
+                Real-time side-by-side comparison across classical ML and PyTorch MLP for {sampleRef}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-xs text-muted-foreground">
+                    <th className="text-left py-2 px-3">Model</th>
+                    <th className="text-left py-2 px-3">Predicted Research Class</th>
+                    <th className="text-right py-2 px-3">Model Score</th>
+                    <th className="text-right py-2 px-3">Latency</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {crossModelResults.map((r) => (
+                    <tr key={r.model_key} className="border-b">
+                      <td className="py-2 px-3 font-medium">{r.model_name}</td>
+                      <td className="py-2 px-3">
+                        <Badge variant={r.predicted_class === 1 ? "destructive" : "secondary"}>
+                          {r.prediction}
+                        </Badge>
+                      </td>
+                      <td className="py-2 px-3 text-right font-mono">{r.model_score.toFixed(4)}</td>
+                      <td className="py-2 px-3 text-right font-mono">{r.inference_latency_ms} ms</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+        )}
       </div>
-    </div>;
+    </AppLayout>
+  );
 }

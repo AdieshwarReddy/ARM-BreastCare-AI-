@@ -1,36 +1,18 @@
-# Render Blueprint — deploys both backend + frontend
+# Render Blueprint — Unified FastAPI + React Free Docker Service (₹0)
 # https://render.com/docs/blueprint-spec
 
 services:
-  # ── FastAPI Backend (Python / Docker) ─────────────────────────────────────────
   - type: web
-    name: hopeconnect-api
+    name: arm-breastcare-ai
     env: docker
     dockerfilePath: Dockerfile
     plan: free
+    healthCheckPath: /health
+    autoDeploy: false
     envVars:
       - key: PYTHONUNBUFFERED
         value: "1"
-    healthCheckPath: /health
-    autoDeploy: true
-
-  # ── React Frontend (Static Site) ─────────────────────────────────────────────
-  - type: web
-    name: hopeconnect-frontend
-    env: static
-    plan: free
-    rootDir: frontend
-    buildCommand: npm install && npm run build
-    staticPublishPath: dist
-    headers:
-      - path: /*
-        name: Cache-Control
-        value: public, max-age=0, must-revalidate
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: VITE_API_URL
+      - key: ADMIN_API_KEY
         sync: false
-    autoDeploy: true
+      - key: ALLOWED_ORIGINS
+        value: '["http://localhost:5173","http://127.0.0.1:8000"]'

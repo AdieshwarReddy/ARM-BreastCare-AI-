@@ -1,19 +1,19 @@
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Literal
 from pydantic import BaseModel, Field, ConfigDict
 
 
-class PredictionInput(BaseModel):
+class FeatureVectorInput(BaseModel):
     # 10 Mean Features
-    radius_mean: float = Field(14.13, ge=1.0, le=50.0, description="Mean radius of cell nuclei")
-    texture_mean: float = Field(19.29, ge=1.0, le=60.0, description="Mean texture (standard deviation of gray-scale values)")
-    perimeter_mean: float = Field(91.97, ge=10.0, le=300.0, description="Mean perimeter of cell nuclei")
-    area_mean: float = Field(654.9, ge=50.0, le=3500.0, description="Mean area of cell nuclei")
-    smoothness_mean: float = Field(0.096, ge=0.01, le=0.4, description="Mean smoothness (local variation in radius lengths)")
-    compactness_mean: float = Field(0.104, ge=0.001, le=0.6, description="Mean compactness (perimeter² / area - 1.0)")
-    concavity_mean: float = Field(0.089, ge=0.0, le=0.8, description="Mean concavity (severity of concave portions of contour)")
-    concave_points_mean: float = Field(0.049, ge=0.0, le=0.4, description="Mean number of concave portions of contour")
-    symmetry_mean: float = Field(0.181, ge=0.05, le=0.6, description="Mean symmetry of cell nuclei")
-    fractal_dimension_mean: float = Field(0.063, ge=0.01, le=0.2, description="Mean fractal dimension ('coastline approximation' - 1)")
+    radius_mean: float = Field(14.13, ge=1.0, le=50.0, description="Mean nuclear radius (image units)")
+    texture_mean: float = Field(19.29, ge=1.0, le=60.0, description="Mean gray-scale texture SD")
+    perimeter_mean: float = Field(91.97, ge=10.0, le=300.0, description="Mean nuclear perimeter (image units)")
+    area_mean: float = Field(654.9, ge=50.0, le=3500.0, description="Mean nuclear area (image units²)")
+    smoothness_mean: float = Field(0.096, ge=0.01, le=0.4, description="Mean local radius variation")
+    compactness_mean: float = Field(0.104, ge=0.001, le=0.6, description="Mean (perimeter² / area) - 1.0")
+    concavity_mean: float = Field(0.089, ge=0.0, le=0.8, description="Mean severity of concave portions")
+    concave_points_mean: float = Field(0.049, ge=0.0, le=0.4, description="Mean concave portions count")
+    symmetry_mean: float = Field(0.181, ge=0.05, le=0.6, description="Mean nuclear symmetry")
+    fractal_dimension_mean: float = Field(0.063, ge=0.01, le=0.2, description="Mean coastline approximation - 1")
 
     # 10 SE Features
     radius_se: float = Field(0.405, ge=0.01, le=10.0, description="Standard error for radius")
@@ -39,9 +39,23 @@ class PredictionInput(BaseModel):
     symmetry_worst: float = Field(0.290, ge=0.05, le=0.8, description="Largest/worst symmetry")
     fractal_dimension_worst: float = Field(0.084, ge=0.01, le=0.4, description="Largest/worst fractal dimension")
 
+
+class PredictionInput(FeatureVectorInput):
+    model_key: Optional[str] = Field(
+        default=None,
+        description="Optional model identifier: extra_trees, pytorch_mlp, svm_rbf, logistic_regression, random_forest, gradient_boosting",
+    )
+    sample_reference: Optional[str] = Field(
+        default=None,
+        max_length=64,
+        description="Optional public WDBC sample identifier (e.g., WDBC-000)",
+    )
+
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
+                "model_key": "pytorch_mlp",
+                "sample_reference": "WDBC-000",
                 "radius_mean": 17.99,
                 "texture_mean": 10.38,
                 "perimeter_mean": 122.8,
@@ -71,7 +85,7 @@ class PredictionInput(BaseModel):
                 "concavity_worst": 0.7119,
                 "concave_points_worst": 0.2654,
                 "symmetry_worst": 0.4601,
-                "fractal_dimension_worst": 0.1189
+                "fractal_dimension_worst": 0.1189,
             }
         }
     )
@@ -81,45 +95,79 @@ class FeatureContribution(BaseModel):
     feature: str
     label: str
     value: float
-    importance: float
+    importance: float  # absolute magnitude for backward compatibility
+    contribution: float = 0.0  # signed contribution toward positive (Malignant) class
+    direction: str = "increases_malignant"
+    unit: str = ""
 
 
 class PredictionResponse(BaseModel):
     id: str
     prediction: str  # "Benign" or "Malignant"
-    predicted_class: int  # 0 or 1
-    probability: float  # Malignancy probability 0.0 to 1.0
+    predicted_benchmark_class: str  # "Predicted benchmark class: Benign" or "Malignant"
+    predicted_class: int  # 0 = Benign, 1 = Malignant
+    probability: float  # Uncalibrated/model score for positive class (0..1)
+    model_score: float
+    score_type: str
     confidence_percent: float
-    risk_level: str  # "LOW", "MODERATE", "HIGH"
+    risk_level: str  # Score band: "LOW", "MODERATE", "HIGH"
+    model_key: str
     model_name: str
     model_version: str
+    sample_reference: Optional[str] = None
+    explanation_method: str
+    inference_latency_ms: float
     input_features: Dict[str, float]
     top_contributing_features: List[FeatureContribution]
+    benchmark_metrics: Dict[str, Any]
     medical_disclaimer: str
     created_at: str
 
 
+class ExplainRequest(FeatureVectorInput):
+    model_key: Optional[str] = None
+    top_k: int = Field(default=15, ge=1, le=30)
+
+
+class ReportRequest(BaseModel):
+    report_type: Literal["single", "batch"] = "single"
+    format: Literal["pdf", "csv"] = "pdf"
+    prediction_result: Optional[Dict[str, Any]] = None
+    batch_result: Optional[Dict[str, Any]] = None
+
+
 class ModelInfoResponse(BaseModel):
+    model_key: str
     model_name: str
     version: str
     dataset: str
     feature_count: int
     accuracy: float
+    balanced_accuracy: float = 0.0
     precision: float
     recall: float
     specificity: float
     f1: float
     roc_auc: float
+    pr_auc: float = 0.0
+    brier_score: float = 0.0
     confusion_matrix: Dict[str, int]
+    confidence_intervals_95: Dict[str, List[float]] = {}
     training_date: str
     top_features: List[Dict[str, Any]]
     models_compared: Dict[str, Any]
+    models_by_key: Dict[str, Any] = {}
     feature_metadata: Dict[str, Any]
+    dataset_integrity: Dict[str, Any] = {}
+    split_summary: Dict[str, Any] = {}
 
 
 class HealthResponse(BaseModel):
     status: str
     service: str
+    subtitle: str
     version: str
     model_loaded: bool
+    loaded_models_count: int
+    active_model_key: str
     timestamp: str

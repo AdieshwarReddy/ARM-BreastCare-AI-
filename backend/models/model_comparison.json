@@ -1,92 +1,468 @@
 {
-  "Logistic Regression": {
+  "extra_trees": {
+    "model_key": "extra_trees",
+    "model_name": "Extra Trees Classifier",
+    "family": "Classical Ensemble (Extremely Randomized Trees)",
+    "is_deep_learning": false,
+    "hyperparameters": {
+      "n_estimators": 200,
+      "max_depth": null,
+      "min_samples_split": 2,
+      "random_state": 42
+    },
+    "accuracy": 0.9825,
+    "balanced_accuracy": 0.9762,
+    "precision": 1.0,
+    "recall": 0.9524,
+    "sensitivity": 0.9524,
+    "specificity": 1.0,
+    "f1": 0.9756,
+    "roc_auc": 0.9983,
+    "pr_auc": 0.9974,
+    "brier_score": 0.0251,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0476,
+    "confusion_matrix": {
+      "true_negative": 72,
+      "false_positive": 0,
+      "false_negative": 2,
+      "true_positive": 40
+    },
+    "confidence_intervals_95": {
+      "accuracy": [
+        0.9561,
+        1.0
+      ],
+      "recall": [
+        0.881,
+        1.0
+      ],
+      "f1": [
+        0.9367,
+        1.0
+      ],
+      "roc_auc": [
+        0.994,
+        1.0
+      ]
+    },
+    "cv_5fold": {
+      "accuracy_mean": 0.9648,
+      "accuracy_std": 0.018,
+      "balanced_accuracy_mean": 0.9589,
+      "balanced_accuracy_std": 0.0207,
+      "precision_mean": 0.9695,
+      "precision_std": 0.0214,
+      "recall_mean": 0.9353,
+      "recall_std": 0.0322,
+      "specificity_mean": 0.9825,
+      "specificity_std": 0.0124,
+      "f1_mean": 0.952,
+      "f1_std": 0.0248,
+      "roc_auc_mean": 0.9916,
+      "roc_auc_std": 0.0065,
+      "pr_auc_mean": 0.9893,
+      "pr_auc_std": 0.0075,
+      "brier_score_mean": 0.03,
+      "brier_score_std": 0.0094
+    },
+    "training_time_sec": 0.9835,
+    "inference_latency_ms": {
+      "mean": 49.853,
+      "p50": 45.341,
+      "p95": 104.552,
+      "p99": 121.778
+    },
+    "artifact_size_kb": 370.54
+  },
+  "pytorch_mlp": {
+    "model_key": "pytorch_mlp",
+    "model_name": "PyTorch MLP (Deep Learning)",
+    "family": "Deep Learning (Tabular Neural Network)",
+    "is_deep_learning": true,
+    "hyperparameters": {
+      "hidden_dims": [
+        64,
+        32
+      ],
+      "dropout_rates": [
+        0.3,
+        0.2
+      ],
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_size": 32,
+      "max_epochs": 120,
+      "patience": 18,
+      "random_state": 42
+    },
+    "accuracy": 0.9737,
+    "balanced_accuracy": 0.9643,
+    "precision": 1.0,
+    "recall": 0.9286,
+    "sensitivity": 0.9286,
+    "specificity": 1.0,
+    "f1": 0.963,
+    "roc_auc": 0.9934,
+    "pr_auc": 0.9908,
+    "brier_score": 0.0216,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0714,
+    "confusion_matrix": {
+      "true_negative": 72,
+      "false_positive": 0,
+      "false_negative": 3,
+      "true_positive": 39
+    },
+    "confidence_intervals_95": {
+      "accuracy": [
+        0.9474,
+        1.0
+      ],
+      "recall": [
+        0.8571,
+        1.0
+      ],
+      "f1": [
+        0.9231,
+        1.0
+      ],
+      "roc_auc": [
+        0.9811,
+        1.0
+      ]
+    },
+    "cv_5fold": {
+      "accuracy_mean": 0.978,
+      "accuracy_std": 0.0135,
+      "balanced_accuracy_mean": 0.9753,
+      "balanced_accuracy_std": 0.0175,
+      "precision_mean": 0.9769,
+      "precision_std": 0.0236,
+      "recall_mean": 0.9647,
+      "recall_std": 0.0383,
+      "specificity_mean": 0.986,
+      "specificity_std": 0.0147,
+      "f1_mean": 0.9702,
+      "f1_std": 0.0188,
+      "roc_auc_mean": 0.9963,
+      "roc_auc_std": 0.0061,
+      "pr_auc_mean": 0.9956,
+      "pr_auc_std": 0.0065,
+      "brier_score_mean": 0.0182,
+      "brier_score_std": 0.0059
+    },
+    "training_time_sec": 2.8523,
+    "inference_latency_ms": {
+      "mean": 1.922,
+      "p50": 1.825,
+      "p95": 2.456,
+      "p99": 3.127
+    },
+    "artifact_size_kb": 42.0
+  },
+  "svm_rbf": {
+    "model_key": "svm_rbf",
+    "model_name": "Support Vector Machine (RBF)",
+    "family": "Classical Kernel Method",
+    "is_deep_learning": false,
+    "hyperparameters": {
+      "kernel": "rbf",
+      "C": 1.0,
+      "gamma": "scale",
+      "probability": true,
+      "random_state": 42
+    },
+    "accuracy": 0.9737,
+    "balanced_accuracy": 0.9643,
+    "precision": 1.0,
+    "recall": 0.9286,
+    "sensitivity": 0.9286,
+    "specificity": 1.0,
+    "f1": 0.963,
+    "roc_auc": 0.9947,
+    "pr_auc": 0.9927,
+    "brier_score": 0.0222,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0714,
+    "confusion_matrix": {
+      "true_negative": 72,
+      "false_positive": 0,
+      "false_negative": 3,
+      "true_positive": 39
+    },
+    "confidence_intervals_95": {
+      "accuracy": [
+        0.9474,
+        1.0
+      ],
+      "recall": [
+        0.8571,
+        1.0
+      ],
+      "f1": [
+        0.9231,
+        1.0
+      ],
+      "roc_auc": [
+        0.9841,
+        1.0
+      ]
+    },
+    "cv_5fold": {
+      "accuracy_mean": 0.9714,
+      "accuracy_std": 0.006,
+      "balanced_accuracy_mean": 0.9665,
+      "balanced_accuracy_std": 0.0123,
+      "precision_mean": 0.9769,
+      "precision_std": 0.0235,
+      "recall_mean": 0.9471,
+      "recall_std": 0.0383,
+      "specificity_mean": 0.986,
+      "specificity_std": 0.0147,
+      "f1_mean": 0.961,
+      "f1_std": 0.0092,
+      "roc_auc_mean": 0.995,
+      "roc_auc_std": 0.0055,
+      "pr_auc_mean": 0.9939,
+      "pr_auc_std": 0.0052,
+      "brier_score_mean": 0.022,
+      "brier_score_std": 0.004
+    },
+    "training_time_sec": 0.0192,
+    "inference_latency_ms": {
+      "mean": 0.999,
+      "p50": 0.922,
+      "p95": 1.478,
+      "p99": 1.879
+    },
+    "artifact_size_kb": 27.51
+  },
+  "logistic_regression": {
+    "model_key": "logistic_regression",
+    "model_name": "Logistic Regression",
+    "family": "Linear Generalized Model",
+    "is_deep_learning": false,
+    "hyperparameters": {
+      "C": 1.0,
+      "max_iter": 1000,
+      "solver": "lbfgs",
+      "random_state": 42
+    },
     "accuracy": 0.9649,
+    "balanced_accuracy": 0.9573,
     "precision": 0.975,
     "recall": 0.9286,
+    "sensitivity": 0.9286,
     "specificity": 0.9861,
     "f1": 0.9512,
     "roc_auc": 0.996,
+    "pr_auc": 0.9943,
+    "brier_score": 0.0213,
+    "false_positive_rate": 0.0139,
+    "false_negative_rate": 0.0714,
     "confusion_matrix": {
-      "true_positive": 39,
-      "false_positive": 1,
       "true_negative": 71,
-      "false_negative": 3
-    },
-    "is_deep_learning": false
-  },
-  "Random Forest": {
-    "accuracy": 0.9737,
-    "precision": 1.0,
-    "recall": 0.9286,
-    "specificity": 1.0,
-    "f1": 0.963,
-    "roc_auc": 0.9954,
-    "confusion_matrix": {
-      "true_positive": 39,
-      "false_positive": 0,
-      "true_negative": 72,
-      "false_negative": 3
-    },
-    "is_deep_learning": false
-  },
-  "Support Vector Machine (RBF)": {
-    "accuracy": 0.9737,
-    "precision": 1.0,
-    "recall": 0.9286,
-    "specificity": 1.0,
-    "f1": 0.963,
-    "roc_auc": 0.9947,
-    "confusion_matrix": {
-      "true_positive": 39,
-      "false_positive": 0,
-      "true_negative": 72,
-      "false_negative": 3
-    },
-    "is_deep_learning": false
-  },
-  "K-Nearest Neighbors": {
-    "accuracy": 0.9561,
-    "precision": 0.9744,
-    "recall": 0.9048,
-    "specificity": 0.9861,
-    "f1": 0.9383,
-    "roc_auc": 0.9823,
-    "confusion_matrix": {
-      "true_positive": 38,
       "false_positive": 1,
-      "true_negative": 71,
-      "false_negative": 4
+      "false_negative": 3,
+      "true_positive": 39
     },
-    "is_deep_learning": false
+    "confidence_intervals_95": {
+      "accuracy": [
+        0.9298,
+        0.9912
+      ],
+      "recall": [
+        0.8571,
+        1.0
+      ],
+      "f1": [
+        0.9,
+        0.9882
+      ],
+      "roc_auc": [
+        0.9878,
+        1.0
+      ]
+    },
+    "cv_5fold": {
+      "accuracy_mean": 0.9736,
+      "accuracy_std": 0.0167,
+      "balanced_accuracy_mean": 0.9695,
+      "balanced_accuracy_std": 0.0208,
+      "precision_mean": 0.9772,
+      "precision_std": 0.0313,
+      "recall_mean": 0.953,
+      "recall_std": 0.0446,
+      "specificity_mean": 0.986,
+      "specificity_std": 0.0192,
+      "f1_mean": 0.964,
+      "f1_std": 0.0231,
+      "roc_auc_mean": 0.9958,
+      "roc_auc_std": 0.0052,
+      "pr_auc_mean": 0.9949,
+      "pr_auc_std": 0.0051,
+      "brier_score_mean": 0.0191,
+      "brier_score_std": 0.0071
+    },
+    "training_time_sec": 0.0094,
+    "inference_latency_ms": {
+      "mean": 1.015,
+      "p50": 0.965,
+      "p95": 1.316,
+      "p99": 1.4
+    },
+    "artifact_size_kb": 2.43
   },
-  "Gradient Boosting": {
+  "random_forest": {
+    "model_key": "random_forest",
+    "model_name": "Random Forest Classifier",
+    "family": "Classical Ensemble (Bagged Trees)",
+    "is_deep_learning": false,
+    "hyperparameters": {
+      "n_estimators": 200,
+      "max_depth": null,
+      "random_state": 42
+    },
     "accuracy": 0.9649,
+    "balanced_accuracy": 0.9524,
     "precision": 1.0,
     "recall": 0.9048,
+    "sensitivity": 0.9048,
     "specificity": 1.0,
     "f1": 0.95,
-    "roc_auc": 0.9947,
+    "roc_auc": 0.9942,
+    "pr_auc": 0.9911,
+    "brier_score": 0.0323,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0952,
     "confusion_matrix": {
-      "true_positive": 38,
-      "false_positive": 0,
       "true_negative": 72,
-      "false_negative": 4
+      "false_positive": 0,
+      "false_negative": 4,
+      "true_positive": 38
     },
-    "is_deep_learning": false
+    "confidence_intervals_95": {
+      "accuracy": [
+        0.9298,
+        0.9912
+      ],
+      "recall": [
+        0.8095,
+        0.9762
+      ],
+      "f1": [
+        0.8947,
+        0.988
+      ],
+      "roc_auc": [
+        0.9845,
+        1.0
+      ]
+    },
+    "cv_5fold": {
+      "accuracy_mean": 0.9626,
+      "accuracy_std": 0.0167,
+      "balanced_accuracy_mean": 0.9571,
+      "balanced_accuracy_std": 0.0219,
+      "precision_mean": 0.9638,
+      "precision_std": 0.0127,
+      "recall_mean": 0.9353,
+      "recall_std": 0.0436,
+      "specificity_mean": 0.979,
+      "specificity_std": 0.0079,
+      "f1_mean": 0.9489,
+      "f1_std": 0.0234,
+      "roc_auc_mean": 0.9889,
+      "roc_auc_std": 0.0078,
+      "pr_auc_mean": 0.987,
+      "pr_auc_std": 0.0084,
+      "brier_score_mean": 0.0321,
+      "brier_score_std": 0.0096
+    },
+    "training_time_sec": 0.2759,
+    "inference_latency_ms": {
+      "mean": 11.674,
+      "p50": 11.51,
+      "p95": 13.735,
+      "p99": 14.672
+    },
+    "artifact_size_kb": 128.82
   },
-  "Multi-Layer Perceptron (Deep Learning)": {
-    "accuracy": 0.8596,
-    "precision": 0.9643,
-    "recall": 0.6429,
-    "specificity": 0.9861,
-    "f1": 0.7714,
-    "roc_auc": 0.9778,
-    "confusion_matrix": {
-      "true_positive": 27,
-      "false_positive": 1,
-      "true_negative": 71,
-      "false_negative": 15
+  "gradient_boosting": {
+    "model_key": "gradient_boosting",
+    "model_name": "Gradient Boosting Classifier",
+    "family": "Classical Ensemble (Boosted Trees)",
+    "is_deep_learning": false,
+    "hyperparameters": {
+      "n_estimators": 150,
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "random_state": 42
     },
-    "is_deep_learning": true
+    "accuracy": 0.9649,
+    "balanced_accuracy": 0.9524,
+    "precision": 1.0,
+    "recall": 0.9048,
+    "sensitivity": 0.9048,
+    "specificity": 1.0,
+    "f1": 0.95,
+    "roc_auc": 0.9944,
+    "pr_auc": 0.9914,
+    "brier_score": 0.0334,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0952,
+    "confusion_matrix": {
+      "true_negative": 72,
+      "false_positive": 0,
+      "false_negative": 4,
+      "true_positive": 38
+    },
+    "confidence_intervals_95": {
+      "accuracy": [
+        0.9298,
+        0.9912
+      ],
+      "recall": [
+        0.8095,
+        0.9762
+      ],
+      "f1": [
+        0.8947,
+        0.988
+      ],
+      "roc_auc": [
+        0.9831,
+        1.0
+      ]
+    },
+    "cv_5fold": {
+      "accuracy_mean": 0.9626,
+      "accuracy_std": 0.0199,
+      "balanced_accuracy_mean": 0.9583,
+      "balanced_accuracy_std": 0.0221,
+      "precision_mean": 0.9588,
+      "precision_std": 0.0324,
+      "recall_mean": 0.9412,
+      "recall_std": 0.036,
+      "specificity_mean": 0.9755,
+      "specificity_std": 0.02,
+      "f1_mean": 0.9495,
+      "f1_std": 0.0272,
+      "roc_auc_mean": 0.9899,
+      "roc_auc_std": 0.0068,
+      "pr_auc_mean": 0.9883,
+      "pr_auc_std": 0.0059,
+      "brier_score_mean": 0.0273,
+      "brier_score_std": 0.0107
+    },
+    "training_time_sec": 0.4063,
+    "inference_latency_ms": {
+      "mean": 1.175,
+      "p50": 1.052,
+      "p95": 1.66,
+      "p99": 2.093
+    },
+    "artifact_size_kb": 54.8
   }
 }

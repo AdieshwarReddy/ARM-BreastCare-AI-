@@ -1,61 +1,57 @@
 """
-Model evaluation script for standalone evaluation reporting and verification.
+ARM BreastCare AI — Standalone Model Evaluation & Artifact Verification Script.
+Verifies all 6 trained models against the exact 114 held-out WDBC test samples.
 """
 
 import os
+import sys
 import json
 import joblib
-import numpy as np
-import pandas as pd
-from sklearn.datasets import load_breast_cancer
+from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, brier_score_loss
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score
-from preprocessing import FEATURE_NAMES
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+BACKEND_DIR = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
+if BACKEND_DIR not in sys.path:
+    sys.path.insert(0, BACKEND_DIR)
+
+from ml.preprocessing import load_verified_wdbc_dataset
 
 
 def run_evaluation():
-    models_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "models"))
-    model_path = os.path.join(models_dir, "best_model.pkl")
+    models_dir = os.path.join(BACKEND_DIR, "models")
+    artifacts_dir = os.path.join(models_dir, "artifacts")
     metadata_path = os.path.join(models_dir, "model_metadata.json")
 
-    if not os.path.exists(model_path):
-        print("Model not found. Please run train.py first.")
+    if not os.path.exists(metadata_path):
+        print("Model metadata not found. Run ml/train.py first.")
         return
 
-    pipeline = joblib.load(model_path)
     with open(metadata_path, "r") as f:
         metadata = json.load(f)
 
-    # Load test data
-    data = load_breast_cancer(as_frame=True)
-    X = data.data
-    y = (data.target == 0).astype(int)  # 1 = Malignant, 0 = Benign
+    X, y, integrity = load_verified_wdbc_dataset()
+    _, X_test, _, y_test = train_test_split(X, y, test_size=0.20, random_state=42, stratify=y)
 
-    feature_map = {}
-    for col in X.columns:
-        parts = col.split()
-        if len(parts) == 2:
-            mapped = f"{parts[1]}_{parts[0]}"
-        elif len(parts) == 3:
-            mapped = f"{parts[0]}_{parts[1]}_{parts[2]}"
-        else:
-            mapped = col.replace(" ", "_")
-        feature_map[col] = mapped
+    print("=" * 72)
+    print(f"VERIFICATION REPORT — {metadata['dataset']} (n_test={len(X_test)})")
+    print(f"Active Default Model: {metadata['model_name']} v{metadata['version']}")
+    print("=" * 72)
 
-    X_clean = X.rename(columns=feature_map)[FEATURE_NAMES]
-    _, X_test, _, y_test = train_test_split(X_clean, y, test_size=0.20, random_state=42, stratify=y)
-
-    y_pred = pipeline.predict(X_test)
-    y_proba = pipeline.predict_proba(X_test)[:, 1]
-
-    print("=" * 60)
-    print(f"EVALUATION REPORT FOR: {metadata['model_name']} v{metadata['version']}")
-    print("=" * 60)
-    print(classification_report(y_test, y_pred, target_names=["Benign", "Malignant"]))
-    print(f"ROC-AUC Score: {roc_auc_score(y_test, y_proba):.4f}")
-    print("\nConfusion Matrix:")
-    print(confusion_matrix(y_test, y_pred))
-    print("=" * 60)
+    for model_key, info in metadata.get("models_by_key", {}).items():
+        pkl_path = os.path.join(artifacts_dir, f"{model_key}.pkl")
+        if not os.path.exists(pkl_path):
+            print(f"[MISSING] {pkl_path}")
+            continue
+        pipe = joblib.load(pkl_path)
+        y_pred = pipe.predict(X_test)
+        y_proba = pipe.predict_proba(X_test)[:, 1]
+        auc = roc_auc_score(y_test, y_proba)
+        brier = brier_score_loss(y_test, y_proba)
+        print(f"\n--- {info['model_name']} ({model_key}) ---")
+        print(classification_report(y_test, y_pred, target_names=["Benign", "Malignant"], digits=4))
+        print(f"ROC-AUC: {auc:.4f} | Brier Score: {brier:.4f}")
+        print(f"Confusion Matrix:\n{confusion_matrix(y_test, y_pred)}")
 
 
 if __name__ == "__main__":

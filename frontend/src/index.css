@@ -2,110 +2,118 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* ARM BreastCare AI Design System
+   Palette: Deep Navy (#102A43), Rose Pink (#E78AAE), Light Rose (#FFF1F5),
+   White (#FFFFFF), Muted Teal (#328A85), Slate Gray (#64748B) */
 
 @layer base {
   :root {
-    /* Pink Awareness Theme */
-    --background: 350 100% 98%;
-    --foreground: 340 30% 20%;
+    --background: 210 33% 98%;
+    --foreground: 209 61% 16%; /* #102A43 Deep Navy */
 
-    --card: 0 0% 100%;
-    --card-foreground: 340 30% 20%;
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 209 61% 16%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 340 30% 20%;
+    --popover-foreground: 209 61% 16%;
 
-    --primary: 330 81% 60%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 335 66% 72%; /* #E78AAE Rose Pink */
+    --primary-foreground: 209 61% 16%;
 
-    --secondary: 350 100% 95%;
-    --secondary-foreground: 340 30% 20%;
+    --secondary: 342 100% 97%; /* #FFF1F5 Light Rose */
+    --secondary-foreground: 209 61% 16%;
 
-    --muted: 350 60% 95%;
-    --muted-foreground: 340 20% 50%;
+    --muted: 210 25% 94%;
+    --muted-foreground: 215 16% 47%; /* #64748B Slate Gray */
 
-    --accent: 330 81% 60%;
+    --accent: 177 47% 37%; /* #328A85 Muted Teal */
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 350 60% 90%;
-    --input: 350 60% 90%;
-    --ring: 330 81% 60%;
+    --border: 214 26% 88%;
+    --input: 214 26% 86%;
+    --ring: 177 47% 37%;
 
-    --success: 142 71% 45%;
+    --success: 162 56% 36%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
+    --warning: 36 90% 48%;
+    --warning-foreground: 209 61% 16%;
 
-    --danger: 0 84% 60%;
+    --danger: 0 72% 51%;
     --danger-foreground: 0 0% 100%;
 
-    --radius: 0.75rem;
+    --radius: 0.65rem;
 
-    --sidebar-background: 350 100% 98%;
-    --sidebar-foreground: 340 30% 20%;
-    --sidebar-primary: 330 81% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 350 100% 95%;
-    --sidebar-accent-foreground: 340 30% 20%;
-    --sidebar-border: 350 60% 90%;
-    --sidebar-ring: 330 81% 60%;
+    --sidebar-background: 209 61% 16%; /* Deep Navy Sidebar */
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-primary: 335 66% 72%;
+    --sidebar-primary-foreground: 209 61% 16%;
+    --sidebar-accent: 209 50% 24%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 209 45% 24%;
+    --sidebar-ring: 335 66% 72%;
 
-    /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(330 81% 60%) 0%, hsl(340 71% 70%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(350 100% 98%) 100%);
-    
-    /* Shadows */
-    --shadow-soft: 0 4px 20px -2px hsl(330 81% 60% / 0.15);
-    --shadow-glow: 0 0 30px hsl(330 81% 60% / 0.3);
-    
-    /* Transitions */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --gradient-hero: linear-gradient(135deg, #102A43 0%, #1F456E 55%, #328A85 100%);
+    --gradient-card: linear-gradient(180deg, #FFFFFF 0%, #FFF1F5 100%);
+
+    --shadow-soft: 0 2px 14px -2px rgba(16, 42, 67, 0.08);
+    --shadow-glow: 0 6px 24px -4px rgba(231, 138, 174, 0.25);
+    --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .dark {
-    --background: 340 30% 10%;
-    --foreground: 350 100% 98%;
+    --background: 212 56% 9%; /* #0A1726 */
+    --foreground: 210 38% 95%;
 
-    --card: 340 30% 15%;
-    --card-foreground: 350 100% 98%;
+    --card: 210 52% 13%; /* #102235 */
+    --card-foreground: 210 38% 95%;
 
-    --popover: 340 30% 15%;
-    --popover-foreground: 350 100% 98%;
+    --popover: 210 52% 13%;
+    --popover-foreground: 210 38% 95%;
 
-    --primary: 330 81% 60%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 335 66% 72%; /* #E78AAE */
+    --primary-foreground: 209 61% 14%;
 
-    --secondary: 340 30% 20%;
-    --secondary-foreground: 350 100% 98%;
+    --secondary: 210 45% 18%;
+    --secondary-foreground: 210 38% 95%;
 
-    --muted: 340 30% 20%;
-    --muted-foreground: 350 60% 70%;
+    --muted: 210 40% 18%;
+    --muted-foreground: 214 22% 68%;
 
-    --accent: 330 81% 60%;
+    --accent: 177 48% 44%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 62.8% 50%;
+    --destructive: 0 68% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 340 30% 25%;
-    --input: 340 30% 25%;
-    --ring: 330 81% 60%;
-    
-    --sidebar-background: 340 30% 10%;
-    --sidebar-foreground: 350 100% 98%;
-    --sidebar-primary: 330 81% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 340 30% 20%;
-    --sidebar-accent-foreground: 350 100% 98%;
-    --sidebar-border: 340 30% 25%;
-    --sidebar-ring: 330 81% 60%;
+    --border: 210 38% 22%;
+    --input: 210 38% 24%;
+    --ring: 335 66% 72%;
+
+    --success: 162 56% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 209 61% 12%;
+
+    --danger: 0 74% 58%;
+    --danger-foreground: 0 0% 100%;
+
+    --sidebar-background: 212 60% 7%;
+    --sidebar-foreground: 210 38% 92%;
+    --sidebar-primary: 335 66% 72%;
+    --sidebar-primary-foreground: 209 61% 14%;
+    --sidebar-accent: 210 48% 16%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 210 42% 16%;
+    --sidebar-ring: 335 66% 72%;
+
+    --gradient-hero: linear-gradient(135deg, #091524 0%, #102A43 60%, #1E5A57 100%);
+    --shadow-soft: 0 4px 18px -2px rgba(0, 0, 0, 0.35);
+    --shadow-glow: 0 6px 24px -4px rgba(231, 138, 174, 0.2);
   }
 }
 
@@ -115,6 +123,11 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 }

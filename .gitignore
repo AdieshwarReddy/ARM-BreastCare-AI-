@@ -18,6 +18,7 @@ htmlcov/
 # Node / Frontend
 frontend/node_modules/
 frontend/dist/
+backend/static/
 frontend/.env
 frontend/.env.local
 pink-path-pro-main/
