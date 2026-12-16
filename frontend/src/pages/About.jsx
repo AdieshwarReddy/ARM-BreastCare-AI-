@@ -4,6 +4,28 @@ import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BRANDING } from "@/config/branding";
+import adieshwar from "@/assets/adieshwar.jpg";
+import bro1 from "@/assets/bro1.jpg";
+import bro2 from "@/assets/bro2.jpg";
+import bro3 from "@/assets/bro3.jpg";
+import mam from "@/assets/mam.jpg";
+import sis1 from "@/assets/sis1.jpg";
+import mam1 from "@/assets/mam1.jpg";
+
+const TEAM_MEMBERS = [
+  {
+    name: "Adieshwar Reddy Mogili",
+    role: "Team Leader · Full-Stack ML Engineer",
+    detail: "mogiliadieshwarreddy5919@gmail.com",
+    photo: adieshwar,
+  },
+  { name: "M. Santhosh Kumar", role: "Team Member", photo: bro1 },
+  { name: "M. Ganesh", role: "Team Member", photo: bro2 },
+  { name: "M. Sai Kumar", role: "Team Member", photo: bro3 },
+  { name: "M. Harshitha Reddy", role: "Team Member", photo: sis1 },
+  { name: "Prof. Ramya", role: "Academic Faculty Guide", photo: mam },
+  { name: "Prof. Kalyani", role: "Academic Faculty Guide", photo: mam1 },
+];
 
 export default function About() {
   const limitations = [
@@ -66,41 +88,61 @@ export default function About() {
           </Card>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Users className="h-5 w-5 text-accent" />
-                Project Team & Academic Contributors
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground space-y-1.5">
-              <p>• <strong className="text-foreground">Adieshwar Reddy Mogili</strong> — Project Lead & Full-Stack ML Engineer</p>
-              <p>• <strong className="text-foreground">M. Santhosh Kumar, M. Ganesh, M. Sai Kumar, M. Harshitha Reddy</strong> — Team Members</p>
-              <p>• <strong className="text-foreground">Prof. Ramya & Prof. Kalyani</strong> — Academic Faculty Guides</p>
-            </CardContent>
-          </Card>
+        {/* Team Member Photo Cards */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Users className="h-5 w-5 text-accent" />
+              Project Team & Academic Guides
+            </CardTitle>
+            <CardDescription>
+              Contributors behind the {BRANDING.name} academic research platform
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {TEAM_MEMBERS.map((member) => (
+                <div
+                  key={member.name}
+                  className="p-4 rounded-xl border bg-card text-center flex flex-col items-center"
+                >
+                  <img
+                    src={member.photo}
+                    alt={member.name}
+                    className="w-24 h-24 rounded-full object-cover border-2 border-primary/50 mb-3 shadow-sm"
+                  />
+                  <h3 className="font-semibold text-sm text-foreground">{member.name}</h3>
+                  <p className="text-xs font-medium text-accent mt-0.5">{member.role}</p>
+                  {member.detail && (
+                    <p className="text-[11px] text-muted-foreground mt-1 break-all">
+                      {member.detail}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Scale className="h-5 w-5 text-accent" />
-                Licensing & Attribution
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground space-y-2">
-              <p>
-                <strong className="text-foreground">Application Source Code:</strong> MIT License (open-source portfolio project).
-              </p>
-              <p>
-                <strong className="text-foreground">WDBC Dataset:</strong> Creative Commons Attribution 4.0 (CC BY 4.0) via UCI Machine Learning Repository (Wolberg, Street, Mangasarian, 1995), accessed via Scikit-Learn (BSD-3-Clause).
-              </p>
-              <p>
-                <strong className="text-foreground">Deployment Budget:</strong> ₹0 additional expenditure using free open-source dependencies.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Scale className="h-5 w-5 text-accent" />
+              Licensing & Attribution
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground space-y-2">
+            <p>
+              <strong className="text-foreground">Application Source Code:</strong> MIT License (open-source portfolio project).
+            </p>
+            <p>
+              <strong className="text-foreground">WDBC Dataset:</strong> Creative Commons Attribution 4.0 (CC BY 4.0) via UCI Machine Learning Repository (Wolberg, Street, Mangasarian, 1995), accessed via Scikit-Learn (BSD-3-Clause).
+            </p>
+            <p>
+              <strong className="text-foreground">Deployment Budget:</strong> ₹0 additional expenditure using free open-source dependencies.
+            </p>
+          </CardContent>
+        </Card>
       </div>
     </AppLayout>
   );
